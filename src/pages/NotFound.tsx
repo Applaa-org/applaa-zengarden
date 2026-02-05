@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 const NotFound = () => {
@@ -12,13 +12,16 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
+    <div className="min-h-screen flex items-center justify-center bg-emerald-50">
+      <div className="text-center p-8 bg-white rounded-3xl shadow-xl border border-emerald-100">
+        <h1 className="text-6xl font-bold text-emerald-950 mb-4">404</h1>
+        <p className="text-xl text-emerald-800/70 mb-8">Oops! This path leads away from the garden.</p>
+        <Link 
+          to="/" 
+          className="inline-flex items-center justify-center px-8 py-3 bg-emerald-600 text-white rounded-full font-medium hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
+        >
+          Return to Sanctuary
+        </Link>
       </div>
     </div>
   );

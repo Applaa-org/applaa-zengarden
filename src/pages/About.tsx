@@ -44,7 +44,6 @@ export default function About() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-<applaa-write path="src/pages/About.tsx" description="Completing the About page for ZenGarden">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <Stat icon={<Leaf className="w-6 h-6" />} label="Natural" />
             <Stat icon={<Heart className="w-6 h-6" />} label="Mindful" />
