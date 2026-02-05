@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, VolumeX, Wind, Sparkles, Leaf } from 'lucide-react';
+import { Volume2, VolumeX, Wind, Sparkles, Leaf, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -9,35 +9,40 @@ export default function GardenScene() {
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [activeElement, setActiveElement] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const chimeRef = useRef<HTMLAudioElement | null>(null);
 
   // Attempt to play audio automatically on mount
   useEffect(() => {
     const playAudio = async () => {
       if (audioRef.current) {
         try {
-          // Browsers allow autoplay if the user interacted with the previous page (like clicking "Enter Garden")
+          // Browsers allow autoplay if the user interacted with the previous page
           await audioRef.current.play();
           setIsAudioPlaying(true);
         } catch (error) {
-          console.log("Autoplay blocked by browser. User interaction required.", error);
-          setIsAudioPlaying(false);
+          console.log("Autoplay blocked. Waiting for user interaction.");
         }
       }
     };
 
-    // Small delay to ensure the DOM is ready and audio is loaded
-    const timer = setTimeout(playAudio, 500);
+    const timer = setTimeout(playAudio, 1000);
     return () => clearTimeout(timer);
   }, []);
 
   const toggleAudio = () => {
-    if (audioRef.current) {
+    if (audioRef.current && chimeRef.current) {
       if (isAudioPlaying) {
         audioRef.current.pause();
+        setIsAudioPlaying(false);
       } else {
-        audioRef.current.play().catch(e => console.log("Audio play blocked", e));
+        // Play a single "bell" chime immediately for instant feedback
+        chimeRef.current.currentTime = 0;
+        chimeRef.current.play().catch(e => console.log("Chime blocked", e));
+        
+        // Start the background loop
+        audioRef.current.play().catch(e => console.log("Loop blocked", e));
+        setIsAudioPlaying(true);
       }
-      setIsAudioPlaying(!isAudioPlaying);
     }
   };
 
@@ -101,10 +106,13 @@ export default function GardenScene() {
           variant="outline"
           size="lg"
           onClick={toggleAudio}
-          className="bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full px-8 shadow-lg transition-all hover:scale-105"
+          className={cn(
+            "bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full px-8 h-14 shadow-lg transition-all hover:scale-105",
+            isAudioPlaying && "border-emerald-500 ring-2 ring-emerald-200"
+          )}
         >
           {isAudioPlaying ? (
-            <><Volume2 className="mr-2 h-5 w-5" /> Mute Chimes</>
+            <><Volume2 className="mr-2 h-5 w-5 text-emerald-600" /> Mute Chimes</>
           ) : (
             <><VolumeX className="mr-2 h-5 w-5" /> Play Chimes</>
           )}
@@ -113,18 +121,27 @@ export default function GardenScene() {
         <Button
           variant="outline"
           size="icon"
-          className="bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full w-12 h-12 shadow-lg"
+          className="bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full w-14 h-14 shadow-lg"
           onClick={() => setActiveElement(activeElement ? null : 'wind')}
         >
-          <Wind className={cn("h-5 w-5", activeElement === 'wind' && "text-emerald-500 animate-spin-slow")} />
+          <Wind className={cn("h-6 w-6", activeElement === 'wind' && "text-emerald-500 animate-spin-slow")} />
         </Button>
       </div>
 
-      {/* Audio Element */}
+      {/* Audio Elements */}
+      {/* Background Loop */}
       <audio
         ref={audioRef}
         loop
-        src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0c6ff1bab.mp3?filename=wind-chimes-6348.mp3"
+        preload="auto"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-wind-chimes-singing-bowl-2658.mp3"
+      />
+      
+      {/* Instant Chime Effect */}
+      <audio
+        ref={chimeRef}
+        preload="auto"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-zen-meditation-bowl-gong-2087.mp3"
       />
 
       {/* Info Overlay */}
