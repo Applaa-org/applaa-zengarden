@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, VolumeX, Wind, Sparkles, Leaf, Music } from 'lucide-react';
+import { Volume2, VolumeX, Wind, Sparkles, Leaf, Music, BellRing } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -9,12 +9,13 @@ export default function GardenScene() {
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [activeElement, setActiveElement] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const clickChimeRef = useRef<HTMLAudioElement | null>(null);
 
   // Handle audio playback and volume ramping
   const toggleAudio = () => {
-    if (audioRef.current) {
+    if (audioRef.current && clickChimeRef.current) {
       if (isAudioPlaying) {
-        // Fade out
+        // Fade out background audio
         const fadeOut = setInterval(() => {
           if (audioRef.current && audioRef.current.volume > 0.05) {
             audioRef.current.volume -= 0.05;
@@ -28,12 +29,15 @@ export default function GardenScene() {
           }
         }, 50);
       } else {
-        // Start playing
+        // 1. Play the "Instant Chime" for immediate feedback
+        clickChimeRef.current.currentTime = 0;
+        clickChimeRef.current.play().catch(e => console.log("Instant chime blocked", e));
+
+        // 2. Start background audio with fade-in
         audioRef.current.volume = 0;
-        audioRef.current.play().catch(e => console.log("Audio play blocked", e));
+        audioRef.current.play().catch(e => console.log("Background audio blocked", e));
         setIsAudioPlaying(true);
         
-        // Fade in
         const fadeIn = setInterval(() => {
           if (audioRef.current && audioRef.current.volume < 0.95) {
             audioRef.current.volume += 0.05;
@@ -86,11 +90,18 @@ export default function GardenScene() {
               
               {isAudioPlaying && (
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="absolute -top-4 -right-4"
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="absolute -top-8 -right-8"
                 >
-                  <Music className="w-8 h-8 text-emerald-400 animate-bounce" />
+                  <div className="relative">
+                    <Music className="w-12 h-12 text-emerald-400 animate-bounce" />
+                    <motion.div 
+                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute inset-0 bg-emerald-400 rounded-full blur-xl -z-10"
+                    />
+                  </div>
                 </motion.div>
               )}
             </motion.div>
@@ -104,8 +115,8 @@ export default function GardenScene() {
                   isAudioPlaying ? "bg-emerald-300" : "bg-emerald-400"
                 )}
                 animate={{
-                  x: [Math.random() * 500 - 250, Math.random() * 500 - 250],
-                  y: [Math.random() * 500 - 250, Math.random() * 500 - 250],
+                  x: [Math.random() * 500 - 250, Math.random() * 400 - 200],
+                  y: [Math.random() * 500 - 250, Math.random() * 400 - 200],
                   opacity: [0, isAudioPlaying ? 0.8 : 0.4, 0],
                   scale: [0, 1, 0],
                 }}
@@ -127,14 +138,14 @@ export default function GardenScene() {
           size="lg"
           onClick={toggleAudio}
           className={cn(
-            "bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full px-8 h-14 shadow-lg transition-all hover:scale-105",
+            "bg-white/90 backdrop-blur-md border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-full px-8 h-14 shadow-lg transition-all hover:scale-105 active:scale-95",
             isAudioPlaying && "border-emerald-500 ring-4 ring-emerald-100"
           )}
         >
           {isAudioPlaying ? (
             <><Volume2 className="mr-2 h-5 w-5 text-emerald-600" /> Mute Chimes</>
           ) : (
-            <><VolumeX className="mr-2 h-5 w-5" /> Play Chimes</>
+            <><BellRing className="mr-2 h-5 w-5 text-emerald-500 animate-pulse" /> Play Chimes</>
           )}
         </Button>
         
@@ -148,12 +159,20 @@ export default function GardenScene() {
         </Button>
       </div>
 
-      {/* Audio Element */}
+      {/* Audio Elements */}
+      {/* Background Ambient Chimes */}
       <audio
         ref={audioRef}
         loop
         preload="auto"
         src="https://assets.mixkit.co/sfx/preview/mixkit-wind-chimes-in-the-breeze-1158.mp3"
+      />
+      
+      {/* Instant Feedback Chime */}
+      <audio
+        ref={clickChimeRef}
+        preload="auto"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-zen-meditation-bowl-gong-2087.mp3"
       />
 
       {/* Info Overlay */}
