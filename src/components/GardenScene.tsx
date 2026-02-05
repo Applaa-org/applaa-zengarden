@@ -10,6 +10,26 @@ export default function GardenScene() {
   const [activeElement, setActiveElement] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Attempt to play audio automatically on mount
+  useEffect(() => {
+    const playAudio = async () => {
+      if (audioRef.current) {
+        try {
+          // Browsers allow autoplay if the user interacted with the previous page (like clicking "Enter Garden")
+          await audioRef.current.play();
+          setIsAudioPlaying(true);
+        } catch (error) {
+          console.log("Autoplay blocked by browser. User interaction required.", error);
+          setIsAudioPlaying(false);
+        }
+      }
+    };
+
+    // Small delay to ensure the DOM is ready and audio is loaded
+    const timer = setTimeout(playAudio, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
   const toggleAudio = () => {
     if (audioRef.current) {
       if (isAudioPlaying) {
